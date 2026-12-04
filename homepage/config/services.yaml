@@ -30,6 +30,11 @@
           url: http://seerr:5055
           key: "{{HOMEPAGE_VAR_SEERR_API_KEY}}"
 
+    - Immich:
+        icon: immich.png
+        href: https://photos.tira-misu.org
+        description: Bilder und Videos.
+
 - Media Management:
     - Filme:
         icon: radarr.png
