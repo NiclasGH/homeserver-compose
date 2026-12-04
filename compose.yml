@@ -1,5 +1,8 @@
 name: homeserver
 
+include:
+  - compose-media.yml
+
 services:
   homepage:
     image: ghcr.io/gethomepage/homepage:${HOMEPAGE_VERSION:?Set in .env}
@@ -104,94 +107,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
-
-  # === MEDIA SERVER STACK
-  # Media Server
-  jellyfin:
-    image: jellyfin/jellyfin:${JELLYFIN_VERSION:?Set in .env}
-    container_name: jellyfin
-    ports:
-      # - 8096:8096/tcp
-      - 7359:7359/udp # discovery in local network
-    networks:
-      - proxy
-    volumes:
-      - jellyfin-config:/config # plugins, watch history
-      - jellyfin-backup:/config/data/backups # plugins, watch history
-      - jellyfin-cache:/cache
-      - type: bind
-        source: /mnt/data/media-local
-        target: /media/media-local
-        read_only: true
-      - type: bind
-        source: /mnt/data/media-nas-1-lg
-        target: /media/media-nas-1-lg
-        read_only: true
-      - type: bind
-        source: /mnt/data/media-nas-2-sm
-        target: /media/media-nas-2-sm
-        read_only: true
-      # branding (could be done with entrypoint script but this is easier to change
-      - type: bind
-        source: jellyfin/branding/branding.xml
-        target: /config/config/branding.xml
-      - type: bind
-        source: jellyfin/branding/icon-transparent.baba78f2a106d9baee83.png
-        target: /jellyfin/jellyfin-web/icon-transparent.baba78f2a106d9baee83.png
-        read_only: true
-      - type: bind
-        source: jellyfin/branding/banner-light.b113d4d1c6c07fcb73f0.png
-        target: /jellyfin/jellyfin-web/banner-light.b113d4d1c6c07fcb73f0.png
-        read_only: true
-      - type: bind
-        source: jellyfin/branding/favicon.bc8d51405ec040305a87.ico
-        target: /jellyfin/jellyfin-web/favicon.bc8d51405ec040305a87.ico
-        read_only: true
-      - type: bind
-        source: jellyfin/branding/touchicon144.39209dd2362c0db7c673.png
-        target: /jellyfin/jellyfin-web/touchicon144.39209dd2362c0db7c673.png
-        read_only: true
-      - type: bind
-        source: jellyfin/branding/favicons
-        target: /jellyfin/jellyfin-web/favicons
-        read_only: true
-    restart: unless-stopped
-    devices:
-    - /dev/dri:/dev/dri # GPU pass through
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.jellyfin.rule=Host(`media.tira-misu.org`)"
-      - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
-      - "traefik.http.routers.jellyfin.entrypoints=websecure"
-      - "traefik.http.routers.jellyfin.tls=true"
-
-  seerr:
-    image: ghcr.io/seerr-team/seerr:${SEERR_VERSION:?Set in .env}
-    init: true
-    container_name: seerr
-    environment:
-      - LOG_LEVEL=info
-      - TZ=Europe/Berlin
-    volumes:
-      - seerr-config:/app/config
-    # ports:
-    #   - 5055:5055
-    networks:
-      - proxy
-    healthcheck:
-      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/status || exit 1
-      start_period: 20s
-      timeout: 3s
-      interval: 15s
-      retries: 3
-    restart: unless-stopped
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.seerr.rule=Host(`discovery.tira-misu.org`)"
-      - "traefik.http.services.seerr.loadbalancer.server.port=5055"
-      - "traefik.http.routers.seerr.entrypoints=websecure"
-      - "traefik.http.routers.seerr.tls=true"
-
 
   copyparty:
     image: copyparty/ac:${COPYPARTY_VERSION:?Set in .env}
@@ -361,13 +276,7 @@ services:
 
 
 volumes:
-  jellyfin-cache:
-  jellyfin-config:
-  jellyfin-backup:
-
   copyparty-config:
-
-  seerr-config:
 
   uptime-kuma-data:
 
