@@ -57,13 +57,16 @@ services:
     command:
       # Healthcheck
       - "--ping=true"
+      - "--entrypoints.traefik.http.aliasHeadersStrategy=delete"
 
       - "--entrypoints.web.address=:80"
+      - "--entrypoints.web.http.aliasHeadersStrategy=delete"
       # Redirect to https
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
       - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.websecure.http.aliasHeadersStrategy=delete"
       - "--entrypoints.websecure.http.tls=true"
 
       # Attach the static configuration tls.yaml file that contains the tls configuration settings
