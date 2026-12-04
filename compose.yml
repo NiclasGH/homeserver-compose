@@ -104,6 +104,7 @@ services:
       - dozzle_proxy
       - wud_proxy
       - arr_proxy
+      - immich_proxy
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - certs:/certs:ro
@@ -312,3 +313,4 @@ networks:
   dozzle_proxy:
   wud_proxy:
   arr_proxy:
+  immich_proxy:

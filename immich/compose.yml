@@ -4,6 +4,11 @@
 
 name: immich
 
+networks:
+  immich_proxy:
+    name: homeserver_immich_proxy
+    external: true
+
 services:
   immich-server:
     container_name: immich_server
@@ -13,7 +18,6 @@ services:
     #   service: cpu # set to one of [nvenc, quicksync, rkmpp, vaapi, vaapi-wsl] for accelerated transcoding
     volumes:
       - /mnt/data/documents/Immich:/data
-      - /mnt/data/documents/Immich:/external/photos
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env
@@ -23,8 +27,17 @@ services:
       - redis
       - database
     restart: unless-stopped
+    networks: 
+      - immich_proxy
     healthcheck:
       disable: false
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=homeserver_immich_proxy"
+      - "traefik.http.routers.immich.rule=Host(`photos.tira-misu.org`)"
+      - "traefik.http.routers.immich.entrypoints=websecure"
+      - "traefik.http.routers.immich.tls=true"
+      - "traefik.http.services.immich.loadbalancer.server.port=2283"
 
   immich-machine-learning:
     container_name: immich_machine_learning
