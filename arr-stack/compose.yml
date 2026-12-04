@@ -1,7 +1,7 @@
 ---
 networks:
-  proxy:
-    name: homeserver_proxy
+  arr_proxy:
+    name: homeserver_arr_proxy
     external: true
 
 services:
@@ -21,7 +21,9 @@ services:
     volumes:
       - gluetun-config:/gluetun
     networks:
-      - proxy
+      - arr_proxy
+    labels:
+      - "traefik.docker.network=homeserver_arr_proxy"
     restart: unless-stopped
     env_file: config/vpn.env
     environment:
@@ -44,6 +46,7 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=homeserver_arr_proxy"
       - "traefik.http.routers.prowlarr.rule=Host(`index.tira-misu.org`)"
       - "traefik.http.services.prowlarr.loadbalancer.server.port=9696"
       - "traefik.http.routers.prowlarr.entrypoints=websecure"
@@ -83,6 +86,7 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=homeserver_arr_proxy"
       - "traefik.http.routers.sonarr.rule=Host(`shows.tira-misu.org`)"
       - "traefik.http.services.sonarr.loadbalancer.server.port=8989"
       - "traefik.http.routers.sonarr.entrypoints=websecure"
@@ -122,6 +126,7 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=homeserver_arr_proxy"
       - "traefik.http.routers.radarr.rule=Host(`movies.tira-misu.org`)"
       - "traefik.http.services.radarr.loadbalancer.server.port=7878"
       - "traefik.http.routers.radarr.entrypoints=websecure"
@@ -152,6 +157,7 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=homeserver_arr_proxy"
       - "traefik.http.routers.nzb.rule=Host(`download.tira-misu.org`)"
       - "traefik.http.services.nzb.loadbalancer.server.port=8080"
       - "traefik.http.routers.nzb.entrypoints=websecure"

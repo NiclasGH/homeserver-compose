@@ -1,6 +1,7 @@
 # Home Server Compose
 This is my raspberry pi homeserver in a docker compose file.
 The root compose contains all the applications that build the base.
+Jellyfin and Seerr are defined in the included `compose-media.yml`.
 
 ## Getting Started
 ### Testing it out

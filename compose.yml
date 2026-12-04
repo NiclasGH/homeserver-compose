@@ -31,7 +31,10 @@ services:
         target: /mnt/data/media-nas-2-sm
         read_only: true
     networks:
-      - proxy
+      - homepage_proxy
+      - media_proxy
+      - kuma_proxy
+      - pihole_proxy
     environment:
       HOMEPAGE_ALLOWED_HOSTS: tira-misu.org
       PUID: 1000
@@ -39,6 +42,7 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=homeserver_homepage_proxy"
       - "traefik.http.routers.homepage.rule=Host(`tira-misu.org`)"
       - "traefik.http.services.homepage.loadbalancer.server.port=3000"
       - "traefik.http.routers.homepage.entrypoints=websecure"
@@ -68,7 +72,6 @@ services:
       # Providers 
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
-      - "--providers.docker.network=homeserver_proxy"
 
       # API & Dashboard 
       - "--api.dashboard=true"
@@ -93,7 +96,14 @@ services:
       - "traefik.http.middlewares.dashboard-auth.basicauth.users=admin:$$2y$$12$$HDvkr5mY.jL4WiNkub8yrussgAhUawnizY5gHE8GaGoMhCwIVzqXa"
       - "traefik.http.routers.dashboard.middlewares=dashboard-auth@docker"
     networks:
-      - proxy
+      - media_proxy
+      - homepage_proxy
+      - copyparty_proxy
+      - kuma_proxy
+      - pihole_proxy
+      - dozzle_proxy
+      - wud_proxy
+      - arr_proxy
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - certs:/certs:ro
@@ -124,7 +134,7 @@ services:
     # ports:
     #   - 3923:3923/tcp
     networks:
-      - proxy
+      - copyparty_proxy
     tmpfs:
       - /cfg/media-root:ro
     volumes:
@@ -138,6 +148,7 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=homeserver_copyparty_proxy"
       - "traefik.http.routers.copyparty.rule=Host(`copyparty.tira-misu.org`)"
       - "traefik.http.services.copyparty.loadbalancer.server.port=3923"
       - "traefik.http.routers.copyparty.entrypoints=websecure"
@@ -159,12 +170,13 @@ services:
     # ports:
     #   - "3001:3001"
     networks:
-     - proxy
+      - kuma_proxy
     volumes:
       - uptime-kuma-data:/app/data
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=homeserver_kuma_proxy"
       - "traefik.http.routers.kuma.rule=Host(`kuma.tira-misu.org`)"
       - "traefik.http.routers.kuma.entrypoints=websecure"
       - "traefik.http.routers.kuma.tls=true"
@@ -174,7 +186,7 @@ services:
     image: pihole/pihole:${PIHOLE_VERSION:?Set in .env}
     container_name: pihole
     networks:
-     - proxy
+      - pihole_proxy
     ports:
       # - "80:80/tcp"
       - "53:53/tcp"
@@ -191,6 +203,7 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=homeserver_pihole_proxy"
       - "traefik.http.routers.pihole.rule=Host(`dns.tira-misu.org`)"
 
        # Redirect / to /admin
@@ -221,13 +234,14 @@ services:
     # ports:
     #   - 8080:8080
     networks:
-     - proxy
+      - dozzle_proxy
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - dozzle-data:/data
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=homeserver_dozzle_proxy"
       - "traefik.http.routers.logs.rule=Host(`logs.tira-misu.org`)"
       - "traefik.http.routers.logs.entrypoints=websecure"
       - "traefik.http.routers.logs.tls=true"
@@ -266,9 +280,10 @@ services:
       retries: 3
       start_period: 10s
     networks:
-      - proxy
+      - wud_proxy
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=homeserver_wud_proxy"
       - "traefik.http.routers.wud.rule=Host(`versioning.tira-misu.org`)"
       - "traefik.http.routers.wud.entrypoints=websecure"
       - "traefik.http.routers.wud.tls=true"
@@ -289,4 +304,11 @@ volumes:
   certs:
 
 networks:
-  proxy:
+  media_proxy:
+  homepage_proxy:
+  copyparty_proxy:
+  kuma_proxy:
+  pihole_proxy:
+  dozzle_proxy:
+  wud_proxy:
+  arr_proxy:

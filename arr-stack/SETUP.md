@@ -4,7 +4,7 @@ This stack needs a bit of initial manual setup after containers are running.
 
 ## Image Versions and Startup
 
-Before startup, follow the [host media storage prerequisites](../README.md#media-storage) and verify both NAS shares are mounted. From `arr-stack/`, link the example versions file before starting the stack:
+Before startup, follow the [host media storage prerequisites](../README.md#media-storage) and verify both NAS shares are mounted. Start the root Compose project first to create the external `homeserver_arr_proxy` network. For existing deployments, follow the coordinated [network migration guide](../docs/networking.md#migrating-an-existing-deployment). From `arr-stack/`, link the example versions file before starting the stack:
 
 ```sh
 ln .env.example .env
